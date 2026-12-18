@@ -556,6 +556,23 @@ Elements with ARIA roles must use a valid, non-abstract ARIA role. A reference t
 <div role="toooltip"></div>
 ```
 
+### action_deprecated
+
+```
+Actions (`use:`) are deprecated. Use attachments (`{@attach ...}`) instead
+```
+
+[Attachments](@attach) are more flexible and composable than actions. If you're using an existing action, you can convert it to an attachment with [`fromAction`](svelte-attachments#fromAction) from `svelte/attachments`:
+
+```svelte
+<script>
+	+++import { fromAction } from 'svelte/attachments';+++
+</script>
+
+<div ---use:foo--- +++{@attach fromAction(foo)}+++></div>
+<div ---use:bar={value}--- +++{@attach fromAction(bar, () => value)}+++></div>
+```
+
 ### attribute_avoid_is
 
 ```
@@ -639,6 +656,14 @@ If the element already has a `class` attribute, use an array to combine it with 
 ```
 `<%name%>` will be treated as an HTML element unless it begins with a capital letter
 ```
+
+### const_tag_deprecated
+
+```
+`{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+```
+
+See [declaration tags](declaration-tags) for more info.
 
 ### css_unused_selector
 

@@ -512,6 +512,15 @@ declare module 'svelte' {
 	 * @deprecated Use [`$effect`](https://svelte.dev/docs/svelte/$effect) instead
 	 * */
 	export function afterUpdate(fn: () => void): void;
+	/**
+	 * `onAnimationFrame` calls `fn` with the timestamp of each animation frame until the enclosing effect
+	 * re-runs or is destroyed. It must be called inside an effect (e.g. during component initialisation).
+	 *
+	 * The callback does not run during [server-side rendering](https://svelte.dev/docs/svelte/svelte-server#render)
+	 * or in environments without `requestAnimationFrame` and `cancelAnimationFrame`.
+	 *
+	 * */
+	export function onAnimationFrame(fn: (t: number) => void): void;
 	export function hydratable<T>(key: string, fn: () => T): T;
 	/**
 	 * Create a snippet programmatically
@@ -685,6 +694,8 @@ declare module 'svelte/action' {
 	 * 	};
 	 * }
 	 * ```
+	 *
+	 * @deprecated Use [attachments](https://svelte.dev/docs/svelte/@attach) instead. They can return a cleanup function directly.
 	 */
 	export interface ActionReturn<
 		Parameter = undefined,
@@ -714,6 +725,8 @@ declare module 'svelte/action' {
 	 *
 	 * You can return an object with methods `update` and `destroy` from the function and type which additional attributes and events it has.
 	 * See interface `ActionReturn` for more details.
+	 *
+	 * @deprecated Use `Attachment` from `svelte/attachments` instead. See [attachments](https://svelte.dev/docs/svelte/@attach).
 	 */
 	export interface Action<
 		Element = HTMLElement,
@@ -852,6 +865,8 @@ declare module 'svelte/attachments' {
 	 * 	};
 	 * }
 	 * ```
+	 *
+	 * @deprecated Use [attachments](https://svelte.dev/docs/svelte/@attach) instead. They can return a cleanup function directly.
 	 */
 	interface ActionReturn<
 		Parameter = undefined,
@@ -881,6 +896,8 @@ declare module 'svelte/attachments' {
 	 *
 	 * You can return an object with methods `update` and `destroy` from the function and type which additional attributes and events it has.
 	 * See interface `ActionReturn` for more details.
+	 *
+	 * @deprecated Use `Attachment` from `svelte/attachments` instead. See [attachments](https://svelte.dev/docs/svelte/@attach).
 	 */
 	interface Action<
 		Element = HTMLElement,
@@ -2557,7 +2574,7 @@ declare module 'svelte/reactivity' {
 
 		getOrInsert(key: K, value: V): V;
 
-		getOrInsertComputed(key: K, callbackFn: (key: K) => V): V;
+		getOrInsertComputed(key: K, callback: (key: K) => V): V;
 
 		set(key: K, value: V): this;
 		#private;
@@ -3034,8 +3051,45 @@ declare module 'svelte/store' {
 		 */
 		update(this: void, updater: Updater<T>): void;
 	}
+	/**
+	 * Create a store from a function that returns state, and (to make a writable store), an
+	 * optional second function that sets state.
+	 *
+	 * ```ts
+	 * import { toStore } from 'svelte/store';
+	 *
+	 * let count = $state(0);
+	 *
+	 * const store = toStore(() => count, (v) => (count = v));
+	 * ```
+	 *
+	 * The store updates when state that `get` reads changes. If `get` returns a `$state` object
+	 * without reading its properties, such as `() => state`, then changing a property with
+	 * `state.nested = value` does not update the store, because `get` still returns the same object.
+	 * To update the store when a nested property changes, read that property in `get`, for example
+	 * with `toStore(() => $state.snapshot(state))`.
+	 *
+	 * */
 	export function toStore<V>(get: () => V, set: (v: V) => void): Writable<V>;
-
+	/**
+	 * Create a store from a function that returns state, and (to make a writable store), an
+	 * optional second function that sets state.
+	 *
+	 * ```ts
+	 * import { toStore } from 'svelte/store';
+	 *
+	 * let count = $state(0);
+	 *
+	 * const store = toStore(() => count, (v) => (count = v));
+	 * ```
+	 *
+	 * The store updates when state that `get` reads changes. If `get` returns a `$state` object
+	 * without reading its properties, such as `() => state`, then changing a property with
+	 * `state.nested = value` does not update the store, because `get` still returns the same object.
+	 * To update the store when a nested property changes, read that property in `get`, for example
+	 * with `toStore(() => $state.snapshot(state))`.
+	 *
+	 * */
 	export function toStore<V>(get: () => V): Readable<V>;
 
 	export function fromStore<V>(store: Writable<V>): {
